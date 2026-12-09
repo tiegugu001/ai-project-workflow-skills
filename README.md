@@ -1,2 +1,40 @@
 # ai-project-workflow-skills
-A Codex skill for business-rule acceptance testing. Compare the running system with approved rules and prototypes. Follow real user flows to verify automated transitions, human approvals, and saved results. Flag discrepancies and produce an acceptance report with the tested version, per-check results, and evidence.
+
+## 业务规则真实验收 · `workflow-acceptance`
+
+给需要签收功能的产品、QA 和开发人员使用。把**已确认的业务规则、已确认的原型和实际运行的工作台**逐条对照。检查自动节点有没有变成人工点击，方案是否在该确认的地方停住，以及已生成的结果能否从同一记录回读。交付与实际运行版本绑定的验收回执。
+
+### 输入与输出
+
+| 输入 | 输出 |
+| --- | --- |
+| 已确认规则及条款、原型版本和状态位置、验收范围、实际入口、可用角色和测试样本、可访问的运行版本证据 | 三方对照表、材料冲突及其影响、实际操作和回读证据、按项判定和整体结论 |
+
+已确认的业务规则决定业务约束，已确认的原型决定适用的操作与反馈。两份材料对同一行为要求不同，且没有明确生效依据时，阻塞相关项并继续其他可判定检查。运行页面和实际数据负责证明观察结果。
+
+### 在 Codex 中调用
+
+在 Codex 中打开本仓库目录，或将 [Skill 文件夹](.agents/skills/workflow-acceptance/) 放到目标仓库的 `.agents/skills/` 下。在聊天输入 `$workflow-acceptance`，选择对应 Skill 并附验收材料。Codex 可根据任务描述匹配该 Skill。执行时需要一个能打开目标入口的浏览器或客户端工具，以及用于验证保存结果的读回路径。 [Codex Skills 文档](https://developers.openai.com/codex/skills/)
+
+```text
+$workflow-acceptance 按 examples/business-rules.md 和运行说明中的确认版原型，
+分别验收正常与故障工作台。验证自动生成方向卡、人工确认门槛和刷新后的结果。
+从页面获取实际运行版本，按用例给出证据和状态。
+```
+
+### 与 gstack、OpenSpec 配合
+
+下表对照三者公开文档中的典型入口，并列出 `workflow-acceptance` 的默认验收要求。现有团队可以把这些要求交给自己的 QA 或验证流程执行。
+
+| 工作项 | gstack `/qa` | OpenSpec `/opsx:verify`（可选） | `workflow-acceptance` 默认增加的要求 |
+| --- | --- | --- | --- |
+| 验收依据 | 按目标做 QA，复现、修复及复验，可记录基线与证据 | 对照规格、任务和设计检查实现的完整性、正确性与一致性 | 每条必验要求连到确认版条款、确认版原型位置和实际观察 |
+| 材料冲突 | 可用项目计划和上下文指导测试 | 可指出规格、设计与实现之间的差异 | 引用双方版本、冲突条款及判定影响。无明确生效依据时阻塞受影响项 |
+| 流转动作 | 可操作浏览器并验证用户路径 | 可检查已写入规格的场景和设计决定 | 自动节点先观察零额外点击，人工节点先取未确认的反向证据，再执行一次实际确认 |
+| 结果与版本 | 可保存 QA 基线、复现证据和回归结果 | 可报告实现与变更制品的匹配和覆盖情况 | 通过刷新、重新进入或查询回读同一结果，回执绑定实际入口的运行版本及版本来源 |
+
+上游依据见 [gstack `/qa` 正文](https://github.com/garrytan/gstack/blob/main/qa/SKILL.md) 和 [OpenSpec 工作流](https://github.com/Fission-AI/OpenSpec/blob/main/docs/workflows.md)。
+
+### 可运行示例
+
+虚构的「方向工作台」提供一份确认版规则、一份可点击原型和两种运行模式。正常模式在分析后自动生成方向卡，确认后保存方案。故障模式会多出一次点击，并在同一次额外操作后绕过人工确认保存方案。 [运行说明](examples/README.md) · [验收回执示例](examples/acceptance-receipt.md)
