@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>方向工作台 · 确认版原型 P-1</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Noto Sans SC", "Microsoft YaHei UI", system-ui, sans-serif;
+      color: #1a2c3c;
+      background: #f3f6f8;
+      --border: #d7e0e5;
+      --muted: #4d6273;
+      --accent: #165b56;
+      --accent-dark: #104642;
+      --accent-light: #e0f1ec;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    [hidden] { display: none !important; }
+
+    .header {
+      background: #15333d;
+      color: #f1f8f8;
+    }
+
+    .header-inner, main {
+      width: min(100% - 2rem, 49rem);
+      margin-inline: auto;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1rem;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: 1rem;
+    }
+
+    main { padding-block: clamp(1.5rem, 5vw, 3rem); }
+    h1, h2, h3, p { margin-block: 0; }
+    h1 { font-size: clamp(1.55rem, 5vw, 2.25rem); line-height: 1.3; }
+    h2 { font-size: 1.1rem; }
+    h3 { font-size: 1rem; }
+    p { line-height: 1.65; }
+    .intro, .detail, .pattern { color: var(--muted); }
+    .intro { margin-top: 0.55rem; }
+    .pattern { margin-top: 0.25rem; font-size: 0.88rem; }
+
+    #notice {
+      padding: 0.75rem 1rem;
+      margin-top: 1.25rem;
+      background: var(--accent-light);
+      color: #184f49;
+      border-inline-start: 0.25rem solid var(--accent);
+    }
+
+    .workflow {
+      margin-block: 1rem 0;
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      background: white;
+    }
+
+    .step {
+      scroll-margin-block-start: 1rem;
+      padding: clamp(0.9rem, 4vw, 1.4rem);
+    }
+
+    .step + .step { border-top: 1px solid var(--border); }
+    .step:target { box-shadow: inset 0.25rem 0 var(--accent); }
+
+    .step-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      align-items: start;
+      justify-content: space-between;
+    }
+
+    .state {
+      margin: 0;
+      padding: 0.16rem 0.55rem;
+      border-radius: 0.3rem;
+      color: #324a60;
+      background: #eaf0f5;
+      font-size: 0.8rem;
+      font-weight: 650;
+    }
+
+    .state[data-tone="success"] { color: #14584e; background: var(--accent-light); }
+    .state[data-tone="attention"] { color: #644723; background: #f8edda; }
+
+    .result {
+      margin-top: 0.9rem;
+      padding: 0.9rem 1rem;
+      background: #f6f9fb;
+      border: 1px solid var(--border);
+      border-radius: 0.4rem;
+    }
+
+    .detail { margin-top: 0.25rem; }
+    ol { margin-block: 0.4rem 0; padding-inline-start: 1.4rem; line-height: 1.65; }
+    .step button { margin-top: 0.9rem; }
+
+    button {
+      padding: 0.55rem 0.9rem;
+      min-height: 2.75rem;
+      border: 1px solid transparent;
+      border-radius: 0.35rem;
+      background: var(--accent);
+      color: white;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--accent-dark); }
+    button:focus-visible { outline: 0.2rem solid #2578a7; outline-offset: 0.22rem; }
+    button[aria-disabled="true"] { color: #4b6270; background: #ecf1f4; cursor: default; }
+    #reset { border-color: #88a8b0; background: transparent; }
+    #reset:hover { background: #244751; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <p><strong>方向工作台</strong> · 确认版原型 P-1</p>
+      <button id="reset" type="button">重新演示</button>
+    </div>
+  </header>
+
+  <main>
+    <h1>园区共享工位预约</h1>
+    <p class="intro">使用虚构样本演示确认版流程。此页模拟分析和方案生成，刷新后重新开始。</p>
+    <p id="notice" role="status">从“开始分析”进入流程。</p>
+
+    <div class="workflow">
+      <section class="step" id="analysis" aria-labelledby="analysis-title">
+        <div class="step-header">
+          <div>
+            <h2 id="analysis-title">分析样本</h2>
+            <p class="pattern">用户发起分析。分析完成后自动进入下一步。</p>
+          </div>
+          <p class="state" id="analysis-state">待开始</p>
+        </div>
+        <button id="start" type="button" aria-disabled="false">开始分析</button>
+      </section>
+
+      <section class="step" id="direction" aria-labelledby="direction-title">
+        <div class="step-header">
+          <div>
+            <h2 id="direction-title">方向卡</h2>
+            <p class="pattern">分析完成后自动生成方向卡，在此等待用户确认。</p>
+          </div>
+          <p class="state" id="direction-state">等待分析</p>
+        </div>
+        <article class="result" id="direction-card" hidden>
+          <h3>分时预约与现场候补</h3>
+          <p class="detail">按时段开放共享工位。预约满额后，员工可登记现场候补。</p>
+        </article>
+        <button id="confirm" type="button" hidden>确认方向并生成方案</button>
+      </section>
+
+      <section class="step" id="plan" aria-labelledby="plan-title">
+        <div class="step-header">
+          <div>
+            <h2 id="plan-title">方案</h2>
+            <p class="pattern">用户确认方向后生成并展示方案。</p>
+          </div>
+          <p class="state" id="plan-state">尚未生成</p>
+        </div>
+        <article class="result" id="plan-card" hidden>
+          <h3>园区共享工位预约方案</h3>
+          <ol>
+            <li>按日期和时段发布共享工位名额。</li>
+            <li>员工预约后到场签到，满额时登记候补。</li>
+            <li>有空位时，按候补顺序通知到场人员。</li>
+          </ol>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const analysisState = document.getElementById('analysis-state');
+    const directionState = document.getElementById('direction-state');
+    const planState = document.getElementById('plan-state');
+    const directionCard = document.getElementById('direction-card');
+    const planCard = document.getElementById('plan-card');
+    const notice = document.getElementById('notice');
+    const start = document.getElementById('start');
+    const confirm = document.getElementById('confirm');
+    let stage = 'ready';
+    let analysisTimer;
+
+    function setState(element, label, tone = 'neutral') {
+      element.textContent = label;
+      element.dataset.tone = tone;
+    }
+
+    start.addEventListener('click', () => {
+      if (stage !== 'ready') return;
+
+      stage = 'analyzing';
+      start.setAttribute('aria-disabled', 'true');
+      setState(analysisState, '分析中', 'attention');
+      notice.textContent = '正在分析园区共享工位预约样本。';
+
+      analysisTimer = setTimeout(() => {
+        stage = 'awaiting-confirmation';
+        setState(analysisState, '已完成', 'success');
+        setState(directionState, '待人工确认', 'attention');
+        directionCard.hidden = false;
+        confirm.hidden = false;
+        notice.textContent = '分析已完成。方向卡已自动生成，等待你确认。';
+      }, 450);
+    });
+
+    confirm.addEventListener('click', () => {
+      if (stage !== 'awaiting-confirmation') return;
+
+      stage = 'done';
+      setState(directionState, '已确认', 'success');
+      setState(planState, '已生成', 'success');
+      confirm.setAttribute('aria-disabled', 'true');
+      planCard.hidden = false;
+      notice.textContent = '已确认方向。试行方案已生成。';
+    });
+
+    document.getElementById('reset').addEventListener('click', () => {
+      clearTimeout(analysisTimer);
+      stage = 'ready';
+      setState(analysisState, '待开始');
+      setState(directionState, '等待分析');
+      setState(planState, '尚未生成');
+      directionCard.hidden = true;
+      planCard.hidden = true;
+      confirm.hidden = true;
+      confirm.removeAttribute('aria-disabled');
+      start.setAttribute('aria-disabled', 'false');
+      notice.textContent = '流程已重置。可以重新开始分析。';
+      start.focus();
+    });
+  </script>
+</body>
+</html>
